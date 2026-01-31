@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 50px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #ff6b9d;
+            font-size: 32px;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            position: relative;
+            height: 60px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #yesBtn {
+            background: #ff6b9d;
+            color: white;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        #noBtn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .note {
+            color: #999;
+            font-size: 14px;
+            font-style: italic;
+            margin-top: 20px;
+        }
+
+        .heart {
+            position: fixed;
+            font-size: 40px;
+            color: #ff6b9d;
+            pointer-events: none;
+            animation: floatUp 3s ease-in forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+
+        .celebration {
+            display: none;
+            font-size: 28px;
+            color: #ff6b9d;
+            margin-top: 30px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Wifey, will you be my Valentine?</h1>
+        <div class="buttons">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+        <div class="celebration" id="celebration">YAYYYYYYYYYYYY 💕</div>
+        <div class="note">*the No button seems a little shy (give it a try for fun)</div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const celebration = document.getElementById('celebration');
+        const container = document.querySelector('.container');
+
+        // Make the No button run away from cursor
+        noBtn.addEventListener('mousemove', (e) => {
+            const rect = noBtn.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+            
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            const distanceX = mouseX - btnCenterX;
+            const distanceY = mouseY - btnCenterY;
+            const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+            
+            // If mouse is within 100px, move the button away
+            if (distance < 100) {
+                const angle = Math.atan2(distanceY, distanceX);
+                const moveDistance = 100 - distance;
+                
+                const newX = btnCenterX - Math.cos(angle) * moveDistance;
+                const newY = btnCenterY - Math.sin(angle) * moveDistance;
+                
+                // Keep button within container boundaries
+                const minX = containerRect.left + 60; // padding
+                const maxX = containerRect.right - rect.width - 60; // padding
+                const minY = containerRect.top + 100; // space for title
+                const maxY = containerRect.bottom - rect.height - 80; // space for note
+                
+                const constrainedX = Math.max(minX, Math.min(maxX, newX - rect.width / 2));
+                const constrainedY = Math.max(minY, Math.min(maxY, newY - rect.height / 2));
+                
+                noBtn.style.left = constrainedX + 'px';
+                noBtn.style.top = constrainedY + 'px';
+                noBtn.style.position = 'fixed';
+            }
+        });
+
+        // Make the No button jump to random location when clicked (for mobile)
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            // Random position within container
+            const minX = containerRect.left + 60;
+            const maxX = containerRect.right - btnRect.width - 60;
+            const minY = containerRect.top + 100;
+            const maxY = containerRect.bottom - btnRect.height - 80;
+            
+            const randomX = Math.random() * (maxX - minX) + minX;
+            const randomY = Math.random() * (maxY - minY) + minY;
+            
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.position = 'fixed';
+        });
+
+        // Create hearts when Yes is clicked
+        yesBtn.addEventListener('click', () => {
+            celebration.style.display = 'block';
+            noBtn.style.display = 'none';
+            yesBtn.style.display = 'none';
+            
+            // Create multiple hearts
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    createHeart();
+                }, i * 100);
+            }
+        });
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            heart.style.bottom = '-50px';
+            heart.style.animationDelay = Math.random() * 0.5 + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
